@@ -47,7 +47,7 @@ export const MIN_PREDICTION_PAYOUT_MULTIPLIER = 1.1
 export const BASE_LEVEL_XP = 15
 export const LEVEL_GROWTH = 1.0001
 
-export const DRAFT_ORDER = [0, 1, 1, 0, 0, 1, 1, 0] as const
+export const DRAFT_PICK_ORDER = [0, 1, 1, 0, 0, 1, 1, 0] as const
 
 export const TRANSACTION_TYPES = {
   MATCH_EARN: "Match Earnings",

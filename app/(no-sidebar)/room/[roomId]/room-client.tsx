@@ -38,7 +38,7 @@ import {
   Tooltip,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { DRAFT_PICK_ORDER } from "@/lib/draft"
+import { DRAFT_PICK_ORDER } from "@/lib/config"
 import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 

@@ -1,12 +1,30 @@
 import { db } from "@/lib/db"
 import { type RecentGameProps } from "@/components/recent-game"
-import { desc, sql, inArray, eq, lte, asc } from "drizzle-orm"
-import { playerPerformances, players } from "@/lib/schema"
+import { desc, sql, inArray, eq, lte, asc, and } from "drizzle-orm"
+import {
+  playerPerformances,
+  players,
+  matches,
+  matchSubmissions,
+} from "@/lib/schema"
 import { MMR_LEADERBOARD_GAME_WINDOW } from "@/lib/config"
 import { unstable_cache } from "next/cache"
 
+function approvedClubMatchIds(clubId: number) {
+  return db
+    .select({ id: matches.id })
+    .from(matches)
+    .innerJoin(matchSubmissions, eq(matchSubmissions.matchId, matches.matchId))
+    .where(
+      and(
+        eq(matchSubmissions.clubId, clubId),
+        eq(matchSubmissions.status, "APPROVED")
+      )
+    )
+}
+
 export const fetchRecentGames = unstable_cache(
-  async (limit = 3) => {
+  async (limit = 3, clubId: number | null = null) => {
     "use server"
 
     const roleOrder: Record<string, number> = {
@@ -19,6 +37,10 @@ export const fetchRecentGames = unstable_cache(
     }
 
     const rows = await db.query.matches.findMany({
+      where:
+        clubId === null
+          ? undefined
+          : inArray(matches.id, approvedClubMatchIds(clubId)),
       columns: {
         matchId: true,
         gameEndTimestamp: true,
@@ -71,7 +93,7 @@ export const fetchRecentGames = unstable_cache(
 )
 
 export const fetchLeaderboardPositionByPuuid = unstable_cache(
-  async (puuid: string) => {
+  async (puuid: string, clubId: number | null = null) => {
     "use server"
 
     const recentGames = db.$with("recent_games").as(
@@ -94,6 +116,14 @@ export const fetchLeaderboardPositionByPuuid = unstable_cache(
           `.as("games_played"),
         })
         .from(playerPerformances)
+        .where(
+          clubId === null
+            ? undefined
+            : inArray(
+                playerPerformances.matchRowId,
+                approvedClubMatchIds(clubId)
+              )
+        )
     )
 
     const ladder = db.$with("ladder").as(
@@ -152,7 +182,10 @@ export type TopLadderPlayer = {
   winrate: number
 }
 export const fetchTopLadderPlayers = unstable_cache(
-  async (limit = 15): Promise<TopLadderPlayer[]> => {
+  async (
+    limit = 15,
+    clubId: number | null = null
+  ): Promise<TopLadderPlayer[]> => {
     "use server"
 
     const ranked = db.$with("ranked").as(
@@ -172,6 +205,14 @@ export const fetchTopLadderPlayers = unstable_cache(
           `.as("rn"),
         })
         .from(playerPerformances)
+        .where(
+          clubId === null
+            ? undefined
+            : inArray(
+                playerPerformances.matchRowId,
+                approvedClubMatchIds(clubId)
+              )
+        )
     )
 
     const totals = db.$with("totals").as(
@@ -181,6 +222,14 @@ export const fetchTopLadderPlayers = unstable_cache(
           gamesPlayed: sql<number>`count(*)::int`.as("games_played"),
         })
         .from(playerPerformances)
+        .where(
+          clubId === null
+            ? undefined
+            : inArray(
+                playerPerformances.matchRowId,
+                approvedClubMatchIds(clubId)
+              )
+        )
         .groupBy(playerPerformances.puuid)
     )
 

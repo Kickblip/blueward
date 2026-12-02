@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useTransition } from "react"
+import { toast } from "sonner"
+import { setActiveClub } from "@/app/(with-sidebar)/club-selection-actions"
 import { ChevronsUpDown, Globe } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -25,11 +27,32 @@ export type SidebarClub = {
   logoKey: string | null
 }
 
-export function ClubSwitcher({ clubs }: { clubs: SidebarClub[] }) {
-  const [selectedClubId, setSelectedClubId] = useState("global")
+export function ClubSwitcher({
+  clubs,
+  activeClubId,
+}: {
+  clubs: SidebarClub[]
+  activeClubId: number | null
+}) {
+  const [isPending, startTransition] = useTransition()
   const { isMobile } = useSidebar()
-  const activeClub = clubs.find((club) => String(club.id) === selectedClubId)
+  const activeClub = clubs.find((club) => club.id === activeClubId)
   const label = activeClub?.name ?? "Global"
+
+  function selectClub(value: string) {
+    if (isPending) return
+
+    startTransition(async () => {
+      try {
+        const result = await setActiveClub(
+          value === "global" ? null : Number(value)
+        )
+        if (result.error) toast.error(result.error)
+      } catch {
+        toast.error("Could not change club. Please try again.")
+      }
+    })
+  }
 
   return (
     <SidebarMenu>
@@ -38,6 +61,7 @@ export function ClubSwitcher({ clubs }: { clubs: SidebarClub[] }) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
+              disabled={isPending}
               tooltip={label}
               className="data-[state=open]:bg-sidebar-accent"
             >
@@ -65,7 +89,7 @@ export function ClubSwitcher({ clubs }: { clubs: SidebarClub[] }) {
 
             <DropdownMenuRadioGroup
               value={activeClub ? String(activeClub.id) : "global"}
-              onValueChange={setSelectedClubId}
+              onValueChange={selectClub}
             >
               {clubs.map((club) => (
                 <DropdownMenuRadioItem

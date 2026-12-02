@@ -54,7 +54,7 @@ import {
 } from "@/lib/icons"
 import { ROOM_RANKS, type RoomParticipant } from "@/lib/room-types"
 import { toast } from "sonner"
-import { DRAFT_PICK_ORDER } from "@/lib/draft"
+import { DRAFT_PICK_ORDER } from "@/lib/config"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { LuRefreshCw } from "react-icons/lu"

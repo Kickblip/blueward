@@ -17,13 +17,17 @@ import { PromoCode } from "@/components/promo-code"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { redirect } from "next/navigation"
 import { AnnouncementBanner } from "@/components/announcement-banner"
+import { getActiveClubId } from "@/lib/active-club"
 
 export default async function Layout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const user = await currentUser()
+  const [user, activeClubId] = await Promise.all([
+    currentUser(),
+    getActiveClubId(),
+  ])
 
   if (user && typeof user.privateMetadata.puuid !== "string") {
     redirect("/claim-riot")
@@ -58,7 +62,11 @@ export default async function Layout({
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <AppSidebar user={user} userClubs={userClubs} />
+      <AppSidebar
+        user={user}
+        userClubs={userClubs}
+        activeClubId={activeClubId}
+      />
       <SidebarInset>
         <AnnouncementBanner />
 

@@ -31,8 +31,22 @@ export type LeaderboardRow = {
 
 export async function getTopPlayersForStat(
   stat: StatKey,
-  limit = 15
+  limit = 15,
+  clubId: number | null = null
 ): Promise<LeaderboardRow[]> {
+  const clubFilter =
+    clubId === null
+      ? sql``
+      : sql`
+        WHERE match_row_id IN (
+          SELECT m.id
+          FROM matches m
+          INNER JOIN match_submissions s ON s.match_id = m.match_id
+          WHERE s.club_id = ${clubId}
+            AND s.status = 'APPROVED'
+        )
+      `
+
   const queries: Record<StatKey, (limit: number) => any> = {
     kills: (limit) => sql`
       SELECT
@@ -42,6 +56,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY kills DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -54,6 +69,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY deaths DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -66,6 +82,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY assists DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -78,6 +95,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY (total_minions_killed + neutral_minions_killed) DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -90,6 +108,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY ((kills + assists)::numeric / GREATEST(deaths, 1)) DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -106,6 +125,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY (
         magic_damage_dealt_to_champions +
         physical_damage_dealt_to_champions +
@@ -122,6 +142,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY vision_score DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -134,6 +155,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY enemy_missing_pings DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -146,6 +168,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY largest_critical_strike DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -158,6 +181,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY buffs_stolen DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -170,6 +194,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY total_heals_on_teammates DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -182,6 +207,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY damage_self_mitigated DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -194,6 +220,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY damage_dealt_to_turrets DESC, created_at DESC
       LIMIT ${limit};
     `,
@@ -206,6 +233,7 @@ export async function getTopPlayersForStat(
         created_at AS "createdAt",
         champion_name AS "championName"
       FROM player_performances
+        ${clubFilter}
       ORDER BY turret_plates_taken DESC, created_at DESC
       LIMIT ${limit};
     `,

@@ -13,6 +13,7 @@ import { fetchPlayerCardByPuuid } from "@/app/api/player/[puuid]/card/route"
 import { Avatar, AvatarGroup, AvatarImage } from "@/components/ui/avatar"
 import { BiSolidCrown } from "react-icons/bi"
 import { fetchAvatarUrlByAuthId } from "@/lib/avatar-url"
+import { getActiveClubId } from "@/lib/active-club"
 
 export async function generateStaticParams() {
   return Object.keys(statList).map((stat) => ({ stat }))
@@ -35,10 +36,13 @@ export default async function Leaderboard({
 }: {
   params: Promise<{ stat: StatKey }>
 }) {
-  const { stat } = await params
+  const [{ stat }, activeClubId] = await Promise.all([
+    params,
+    getActiveClubId(),
+  ])
 
   const limit = 15
-  const players = await getTopPlayersForStat(stat, limit)
+  const players = await getTopPlayersForStat(stat, limit, activeClubId)
   const podium = players.slice(0, 3)
 
   const podiumProfiles = await Promise.all(
@@ -84,41 +88,51 @@ export default async function Leaderboard({
       </div>
 
       <div className="col-span-2 flex flex-col items-center gap-4">
-        <div className="grid w-full grid-cols-3 gap-4">
-          <PodiumCard
-            player={podium[1]}
-            profileCard={podiumProfiles[1].card}
-            avatarUrl={podiumProfiles[1].avatarUrl}
-            stat={stat}
-          />
-          <PodiumCard
-            player={podium[0]}
-            profileCard={podiumProfiles[0].card}
-            avatarUrl={podiumProfiles[0].avatarUrl}
-            stat={stat}
-            first
-          />
-          <PodiumCard
-            player={podium[2]}
-            profileCard={podiumProfiles[2].card}
-            avatarUrl={podiumProfiles[2].avatarUrl}
-            stat={stat}
-          />
-        </div>
+        {players.length === 0 ? (
+          <div className="grid min-h-96 w-full place-items-center rounded-md border p-4">
+            <p className="text-sm text-muted-foreground">
+              {activeClubId === null
+                ? "No games have been imported yet."
+                : "No games have been imported for this club yet."}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="grid w-full grid-cols-3 gap-4">
+              {[1, 0, 2].map((index) => {
+                const player = podium[index]
+                const profile = podiumProfiles[index]
 
-        <Image src="/podium.svg" alt="" width={512} height={512} />
+                return player && profile ? (
+                  <PodiumCard
+                    key={index}
+                    player={player}
+                    profileCard={profile.card}
+                    avatarUrl={profile.avatarUrl}
+                    stat={stat}
+                    first={index === 0}
+                  />
+                ) : (
+                  <div key={index} />
+                )
+              })}
+            </div>
 
-        <div className="-mt-40 flex w-full flex-col gap-4 bg-background px-4">
-          {players.slice(3).map((player, index) => (
-            <LeaderboardRow
-              key={player.puuid + player.createdAt}
-              ranking={index + 4}
-              stats={buildStatsProp(player.value, player.createdAt)}
-              name={player.riotIdGameName}
-              puuid={player.puuid}
-            />
-          ))}
-        </div>
+            <Image src="/podium.svg" alt="" width={512} height={512} />
+
+            <div className="-mt-40 flex w-full flex-col gap-4 bg-background px-4">
+              {players.slice(3).map((player, index) => (
+                <LeaderboardRow
+                  key={player.puuid + player.createdAt}
+                  ranking={index + 4}
+                  stats={buildStatsProp(player.value, player.createdAt)}
+                  name={player.riotIdGameName}
+                  puuid={player.puuid}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   )

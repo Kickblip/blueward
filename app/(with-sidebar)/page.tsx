@@ -8,16 +8,20 @@ import {
 import { PodiumRow } from "@/components/podium-row"
 import { LeaderboardRow } from "@/components/leaderboard-row"
 import { currentUser } from "@clerk/nextjs/server"
+import { getActiveClubId } from "@/lib/active-club"
 
 export default async function Home() {
-  const user = await currentUser()
+  const [user, activeClubId] = await Promise.all([
+    currentUser(),
+    getActiveClubId(),
+  ])
   const metadataPuuid = user?.privateMetadata.puuid
   const puuid = typeof metadataPuuid === "string" ? metadataPuuid : null
 
   const [games, players, leaderboardPosition] = await Promise.all([
-    fetchRecentGames(),
-    fetchTopLadderPlayers(),
-    puuid ? fetchLeaderboardPositionByPuuid(puuid) : null,
+    fetchRecentGames(3, activeClubId),
+    fetchTopLadderPlayers(15, activeClubId),
+    puuid ? fetchLeaderboardPositionByPuuid(puuid, activeClubId) : null,
   ])
 
   const podium = players.slice(0, 3)
@@ -29,6 +33,16 @@ export default async function Home() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       <div className="col-span-2 flex flex-col gap-4">
+        {players.length === 0 && (
+          <div className="grid min-h-96 place-items-center rounded-md border p-4">
+            <p className="text-sm text-muted-foreground">
+              {activeClubId === null
+                ? "No games have been imported yet."
+                : "No games have been imported by this club yet."}
+            </p>
+          </div>
+        )}
+
         {podium.map((player, index) => (
           <PodiumRow
             key={player.riotIdGameName}

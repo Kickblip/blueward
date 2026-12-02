@@ -16,7 +16,7 @@ import {
   ticketPayload,
   roomPayload,
 } from "./validation"
-import { DRAFT_PICK_ORDER } from "../../lib/draft"
+import { DRAFT_PICK_ORDER } from "../../lib/config"
 
 const configuration = table(
   { name: "configuration" },

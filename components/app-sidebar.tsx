@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/sidebar"
 import { Logo } from "./logo"
 import { Show, SignOutButton } from "@clerk/nextjs"
-import { HiMiniSparkles } from "react-icons/hi2"
 import {
   FaUsers,
   FaUser,
@@ -41,10 +40,12 @@ import { ClubSwitcher, type SidebarClub } from "./club-switcher"
 export async function AppSidebar({
   user,
   userClubs,
+  activeClubId,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: Awaited<ReturnType<typeof currentUser>>
   userClubs: SidebarClub[]
+  activeClubId: number | null
 }) {
   const value = user?.privateMetadata.puuid
   const puuid = typeof value === "string" ? value : undefined
@@ -64,7 +65,7 @@ export async function AppSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        {user && <ClubSwitcher clubs={userClubs} />}
+        {user && <ClubSwitcher clubs={userClubs} activeClubId={activeClubId} />}
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -104,17 +105,6 @@ export async function AppSidebar({
                     <FaShoppingCart className="size-6! text-chart-3 dark:text-chart-1" />
                     <span className="pl-1 font-oswald text-lg font-semibold uppercase group-data-[collapsible=icon]:sr-only">
                       Shop
-                    </span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild size="lg" tooltip="Predictions">
-                  <Link href="/predictions">
-                    <HiMiniSparkles className="size-6! text-chart-3 dark:text-chart-1" />
-                    <span className="pl-1 font-oswald text-lg font-semibold uppercase group-data-[collapsible=icon]:sr-only">
-                      Predictions
                     </span>
                   </Link>
                 </SidebarMenuButton>
