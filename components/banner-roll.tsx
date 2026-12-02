@@ -29,7 +29,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./ui/dialog"
-import Link from "next/link"
+// import Link from "next/link"
 
 type RollResponse = {
   rarity: Rarity
@@ -212,7 +212,7 @@ export function BannerRoll({ variant = "default" }: { variant?: BannerSetId }) {
     <div className="relative">
       <div className="absolute top-4 left-4 z-50 max-w-lg text-left">
         <h2 className="font-oswald text-3xl font-semibold uppercase">
-          Limited Banners
+          Banners
         </h2>
 
         <p className="text-sm text-muted-foreground">
@@ -233,7 +233,7 @@ export function BannerRoll({ variant = "default" }: { variant?: BannerSetId }) {
           </p>
         </Button>
 
-        <nav className="mx-auto mt-4 flex w-fit gap-1 rounded-md border bg-muted p-1">
+        {/* <nav className="mx-auto mt-4 flex w-fit gap-1 rounded-md border bg-muted p-1">
           {Object.entries(BANNER_SETS).map(([id, option]) => (
             <Button
               key={id}
@@ -256,7 +256,7 @@ export function BannerRoll({ variant = "default" }: { variant?: BannerSetId }) {
               </Link>
             </Button>
           ))}
-        </nav>
+        </nav> */}
       </div>
 
       <div className="absolute top-4 right-4 z-50 flex flex-col gap-2">

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { ChevronRight, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
-import { MonochromeLogo } from "./logo"
+import { Logo } from "./logo"
 import Link from "next/link"
 
 const STORAGE_KEY = "blueward:announcement:version-2-update"
@@ -26,7 +26,7 @@ export function AnnouncementBanner() {
   return (
     <div className="z-50 flex h-12 w-full items-center justify-center gap-2 border-b border-chart-1 bg-blue-700 px-2 sm:rounded-t-xl dark:border-chart-2 dark:bg-blue-950">
       <div className="flex items-center gap-1 font-oswald font-semibold text-white uppercase sm:gap-2">
-        <MonochromeLogo size={24} />
+        <Logo size={24} />
         <span className="text-lg">Version 2 is here!</span>
         <Link
           href="https://github.com/Kickblip/blueward/releases/tag/v2.0"
