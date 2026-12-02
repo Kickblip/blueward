@@ -29,22 +29,36 @@ export default async function Layout({
     redirect("/claim-riot")
   }
 
-  let claimed = false
-  if (user) {
-    const player = user.id
-      ? await db.query.players.findFirst({
-          where: eq(players.authId, user.id),
-          columns: { lastDailyClaimDate: true },
-        })
-      : null
+  const player = user
+    ? await db.query.players.findFirst({
+        where: eq(players.authId, user.id),
+        columns: { lastDailyClaimDate: true },
+        with: {
+          clubMemberships: {
+            columns: {},
+            with: {
+              club: {
+                columns: {
+                  id: true,
+                  name: true,
+                  logoKey: true,
+                },
+              },
+            },
+          },
+        },
+      })
+    : null
 
-    const today = new Date().toISOString().slice(0, 10)
-    claimed = player?.lastDailyClaimDate === today
-  }
+  const today = new Date().toISOString().slice(0, 10)
+  const claimed = player?.lastDailyClaimDate === today
+  const userClubs = (
+    player?.clubMemberships.map(({ club }) => club) ?? []
+  ).sort((a, b) => a.name.localeCompare(b.name))
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <AppSidebar user={user} />
+      <AppSidebar user={user} userClubs={userClubs} />
       <SidebarInset>
         <AnnouncementBanner />
 

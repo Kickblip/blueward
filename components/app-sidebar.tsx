@@ -21,7 +21,7 @@ import {
   FaCloudUploadAlt,
 } from "react-icons/fa"
 import { IoPodium } from "react-icons/io5"
-import { PlusIcon } from "lucide-react"
+import { RiSwordFill } from "react-icons/ri"
 import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog"
 import { SignIn } from "./sign-in"
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar"
@@ -36,12 +36,15 @@ import {
 } from "./ui/dropdown-menu"
 import { IoMdSettings } from "react-icons/io"
 import { safeSubstring } from "@/lib/utils"
+import { ClubSwitcher, type SidebarClub } from "./club-switcher"
 
 export async function AppSidebar({
   user,
+  userClubs,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: Awaited<ReturnType<typeof currentUser>>
+  userClubs: SidebarClub[]
 }) {
   const value = user?.privateMetadata.puuid
   const puuid = typeof value === "string" ? value : undefined
@@ -61,6 +64,7 @@ export async function AppSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        {user && <ClubSwitcher clubs={userClubs} />}
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -136,7 +140,7 @@ export async function AppSidebar({
                     className="bg-primary text-primary-foreground hover:bg-primary/80"
                   >
                     <Link href="/room">
-                      <PlusIcon className="size-6!" />
+                      <RiSwordFill className="size-6!" />
                       <span className="pl-1 font-oswald text-lg font-semibold uppercase group-data-[collapsible=icon]:sr-only">
                         Create a room
                       </span>
