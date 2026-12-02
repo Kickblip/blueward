@@ -203,6 +203,11 @@ export const fetchTopLadderPlayers = unstable_cache(
                 ${playerPerformances.id} desc
             )::int
           `.as("rn"),
+          gamesPlayed: sql<number>`
+            count(*) over (
+              partition by ${playerPerformances.puuid}
+            )::int
+          `.as("games_played"),
         })
         .from(playerPerformances)
         .where(
@@ -213,24 +218,6 @@ export const fetchTopLadderPlayers = unstable_cache(
                 approvedClubMatchIds(clubId)
               )
         )
-    )
-
-    const totals = db.$with("totals").as(
-      db
-        .select({
-          puuid: playerPerformances.puuid,
-          gamesPlayed: sql<number>`count(*)::int`.as("games_played"),
-        })
-        .from(playerPerformances)
-        .where(
-          clubId === null
-            ? undefined
-            : inArray(
-                playerPerformances.matchRowId,
-                approvedClubMatchIds(clubId)
-              )
-        )
-        .groupBy(playerPerformances.puuid)
     )
 
     const rollingMmr = sql<number>`coalesce(sum(${ranked.mmr}), 0)::int`
@@ -238,18 +225,17 @@ export const fetchTopLadderPlayers = unstable_cache(
     const riotIdGameName = sql<string>`min(${ranked.riotIdGameName})`
 
     const rows = await db
-      .with(ranked, totals)
+      .with(ranked)
       .select({
         puuid: ranked.puuid,
         riotIdGameName,
-        gamesPlayed: totals.gamesPlayed,
+        gamesPlayed: ranked.gamesPlayed,
         mmr: rollingMmr,
         winrate: rollingWinrate,
       })
       .from(ranked)
-      .innerJoin(totals, eq(totals.puuid, ranked.puuid))
       .where(sql`${ranked.rn} <= ${MMR_LEADERBOARD_GAME_WINDOW}`)
-      .groupBy(ranked.puuid, totals.gamesPlayed)
+      .groupBy(ranked.puuid, ranked.gamesPlayed)
       .orderBy(desc(rollingMmr), asc(ranked.puuid))
       .limit(limit)
 
