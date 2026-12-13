@@ -61,7 +61,7 @@ export default async function Layout({
   ).sort((a, b) => a.name.localeCompare(b.name))
 
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <AppSidebar
         user={user}
         userClubs={userClubs}

@@ -45,6 +45,12 @@ export async function getTopPlayersForStat(
           WHERE s.club_id = ${clubId}
             AND s.status = 'APPROVED'
         )
+        AND puuid IN (
+          SELECT p.puuid
+          FROM players p
+          INNER JOIN club_members cm ON cm.player_id = p.id
+          WHERE cm.club_id = ${clubId}
+        )
       `
 
   const queries: Record<StatKey, (limit: number) => any> = {

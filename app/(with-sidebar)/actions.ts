@@ -6,6 +6,7 @@ import {
   players,
   matches,
   matchSubmissions,
+  clubMembers,
 } from "@/lib/schema"
 import { MMR_LEADERBOARD_GAME_WINDOW } from "@/lib/config"
 import { unstable_cache } from "next/cache"
@@ -21,6 +22,14 @@ function approvedClubMatchIds(clubId: number) {
         eq(matchSubmissions.status, "APPROVED")
       )
     )
+}
+
+function clubMemberPuuids(clubId: number) {
+  return db
+    .select({ puuid: players.puuid })
+    .from(players)
+    .innerJoin(clubMembers, eq(clubMembers.playerId, players.id))
+    .where(eq(clubMembers.clubId, clubId))
 }
 
 export const fetchRecentGames = unstable_cache(
@@ -119,9 +128,12 @@ export const fetchLeaderboardPositionByPuuid = unstable_cache(
         .where(
           clubId === null
             ? undefined
-            : inArray(
-                playerPerformances.matchRowId,
-                approvedClubMatchIds(clubId)
+            : and(
+                inArray(
+                  playerPerformances.matchRowId,
+                  approvedClubMatchIds(clubId)
+                ),
+                inArray(playerPerformances.puuid, clubMemberPuuids(clubId))
               )
         )
     )
@@ -213,9 +225,12 @@ export const fetchTopLadderPlayers = unstable_cache(
         .where(
           clubId === null
             ? undefined
-            : inArray(
-                playerPerformances.matchRowId,
-                approvedClubMatchIds(clubId)
+            : and(
+                inArray(
+                  playerPerformances.matchRowId,
+                  approvedClubMatchIds(clubId)
+                ),
+                inArray(playerPerformances.puuid, clubMemberPuuids(clubId))
               )
         )
     )

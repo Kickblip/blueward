@@ -93,7 +93,7 @@ export default async function Leaderboard({
             <p className="text-sm text-muted-foreground">
               {activeClubId === null
                 ? "No games have been imported yet."
-                : "No games have been imported for this club yet."}
+                : "No leaderboard entries for current club members yet."}
             </p>
           </div>
         ) : (

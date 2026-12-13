@@ -38,7 +38,7 @@ export default async function Home() {
             <p className="text-sm text-muted-foreground">
               {activeClubId === null
                 ? "No games have been imported yet."
-                : "No games have been imported by this club yet."}
+                : "No leaderboard entries for current club members yet."}
             </p>
           </div>
         )}

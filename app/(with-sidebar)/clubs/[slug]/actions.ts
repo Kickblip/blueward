@@ -107,6 +107,8 @@ export async function joinClub(slug: string) {
 
   updateTag(`player-card:${safeSubstring(player.puuid, 0, 20)}`)
   updateTag(`club:${slug}`)
+  updateTag("top-players-by-mmr")
+  updateTag("individual-mmr-ladder-positions")
 }
 
 export async function leaveClub(slug: string) {
@@ -156,4 +158,6 @@ export async function leaveClub(slug: string) {
 
   updateTag(`player-card:${safeSubstring(membership.puuid, 0, 20)}`)
   updateTag(`club:${slug}`)
+  updateTag("top-players-by-mmr")
+  updateTag("individual-mmr-ladder-positions")
 }

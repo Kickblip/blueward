@@ -196,4 +196,6 @@ export async function removeMember(slug: string, targetPlayerId: number) {
 
   await invalidatePlayerCards([context.targetPlayerId])
   updateTag(`club:${context.slug}`)
+  updateTag("top-players-by-mmr")
+  updateTag("individual-mmr-ladder-positions")
 }
